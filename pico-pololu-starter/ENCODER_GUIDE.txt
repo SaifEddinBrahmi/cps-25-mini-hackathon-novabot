@@ -1,0 +1,97 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║           ENCODEURS POLOLU 3PI+ 2040 - GUIDE RAPIDE             ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+📂 FICHIERS CRÉÉS
+├── encoder.h           → Déclarations de fonctions
+├── encoder.c           → Implémentation (mode simulation)
+├── encoder_example.c   → Exemples complets d'utilisation
+└── ENCODER_README.md   → Documentation détaillée
+
+📊 SPÉCIFICATIONS (basées sur MotorsWithFeedback.lf)
+┌────────────────────────────────────────────────────────┐
+│ Diamètre roue:        32 mm (3.2 cm)                   │
+│ Counts/révolution:    360 CPR                          │
+│ Circonférence:        ~10.05 cm                        │
+│ Counts/cm:            ~35.8                            │
+│ Entraxe roues:        ~8.5 cm                          │
+└────────────────────────────────────────────────────────┘
+
+🔧 UTILISATION DE BASE
+
+1️⃣ INCLURE LE HEADER
+   #include "encoder.h"
+
+2️⃣ INITIALISER
+   encoders_init();
+
+3️⃣ AVANCER 20 CM
+   encoders_reset_all();
+   while (!encoders_check_distance_reached(20.0f)) {
+       encoders_update_with_motor_power(1500, 1500);
+       motors_set_speeds(1500, -1500);
+       sleep_ms(50);
+   }
+   motors_set_speeds(0, 0);
+
+4️⃣ TOURNER 90°
+   const float arc = (90.0/360.0) * M_PI * 8.5;  // ~6.7 cm
+   encoders_reset_all();
+   while (!encoders_check_distance_reached(arc)) {
+       encoders_update_with_motor_power(1500, 1500);
+       motors_set_speeds(1500, 1500);  // Tourner sur place
+       sleep_ms(50);
+   }
+   motors_set_speeds(0, 0);
+
+📚 FONCTIONS PRINCIPALES
+┌────────────────────────────────────────────────────────┐
+│ INITIALISATION                                          │
+│  • encoders_init()                                      │
+│  • encoders_reset_all()                                 │
+│  • encoders_reset(ENCODER_LEFT/RIGHT)                   │
+├────────────────────────────────────────────────────────┤
+│ LECTURE                                                 │
+│  • encoders_get_counts(side)      → int32_t            │
+│  • encoders_get_distance_cm(side) → float              │
+│  • encoders_get_distance_m(side)  → float              │
+│  • encoders_get_speed_cm_per_sec(side) → float         │
+│  • encoders_get_average_distance_cm() → float          │
+├────────────────────────────────────────────────────────┤
+│ VÉRIFICATION                                            │
+│  • encoders_check_distance_reached(target_cm) → bool   │
+├────────────────────────────────────────────────────────┤
+│ MISE À JOUR                                             │
+│  • encoders_update()                                    │
+│  • encoders_update_with_motor_power(left, right)       │
+└────────────────────────────────────────────────────────┘
+
+⚠️  MODE SIMULATION
+
+Cette implémentation estime les counts basés sur:
+  • Le temps écoulé
+  • La puissance des moteurs (power)
+  • La vitesse estimée (~0.5 m/s à power=6000)
+
+Pour une précision réelle, il faudrait:
+  ✗ Connaître les broches GPIO des encodeurs
+  ✗ Utiliser PIO pour lire les signaux
+  ✗ Implémenter des interruptions GPIO
+
+💡 CONSEILS
+  ✓ Appelez encoders_update_with_motor_power() tous les 50ms
+  ✓ Réinitialisez avant chaque nouveau mouvement
+  ✓ Utilisez check_distance_reached() pour arrêter
+  ✓ Combinez avec capteurs de ligne pour meilleur suivi
+
+🚀 COMPILATION
+  make build    → Recompile tout
+  make remake   → Recompile rapidement
+  make flash    → Flashe sur le robot
+
+📖 DOCUMENTATION COMPLÈTE
+  Voir: ENCODER_README.md
+
+╔═══════════════════════════════════════════════════════════════════╗
+║  ✅ Compilation réussie! Prêt à utiliser les encodeurs!          ║
+╚═══════════════════════════════════════════════════════════════════╝
